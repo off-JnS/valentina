@@ -1,0 +1,15 @@
+# Kundendaten. Entstehen zur Laufzeit auf dem Server und gehören niemals
+# in ein Repository — dort stehen Kartentokens und der Passwort-Hash drin.
+stempelkarte-data/
+public_html/data/
+*.sqlite
+*.sqlite3
+
+# Eigene Servereinstellungen (Pfade, Schalter)
+public_html/api/config.local.php
+
+# Hochgeladene Logos. Der .htaccess-Schutz im selben Ordner muss aber mit.
+public_html/assets/upload/*
+!public_html/assets/upload/.htaccess
+
+.DS_Store

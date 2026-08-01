@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Plakat — Bildschirmvorschau und Druck.
+
+   Die Maße stehen in Millimetern, damit aus dem Drucker kommt, was auf dem
+   Bildschirm steht. @page wird von poster.js je nach Format nachgesetzt.
+   ========================================================================== */
+
+#plakat {
+  width: var(--plakat-breite, 148mm);
+  height: var(--plakat-hoehe, 210mm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14mm 12mm 10mm;
+  background: #fff;
+  color: #000;
+  box-sizing: border-box;
+  font-family: var(--face-body);
+  /* Der Rahmen ist gestrichelt: er zeigt, wo man schneidet, wenn A4 auf
+     A5 geht, und sieht auf dem Tresen nach Zettel aus statt nach Kasten. */
+  outline: 0.5mm dashed rgba(0, 0, 0, 0.18);
+  outline-offset: -6mm;
+}
+
+.plakat__kopf {
+  text-align: center;
+  margin-bottom: 6mm;
+}
+
+.plakat__logo {
+  width: 16mm;
+  height: 16mm;
+  margin: 0 auto 3mm;
+  object-fit: contain;
+}
+
+.plakat__name {
+  margin: 0;
+  font-family: var(--face-display);
+  font-size: 11mm;
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--tinte-live);
+}
+
+.plakat__ruf {
+  margin: 3mm 0 0;
+  font-family: var(--face-display);
+  font-size: 6mm;
+  font-weight: 600;
+  font-stretch: 112%;
+  letter-spacing: 0.02em;
+}
+
+.plakat__qr {
+  width: 62mm;
+  height: 62mm;
+  margin: 0 0 5mm;
+  padding: 2mm;
+  background: #fff;
+  outline: 0.4mm solid #000;
+}
+
+.plakat__qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+.plakat__anleitung {
+  margin: 0 0 7mm;
+  max-width: 84mm;
+  font-size: 3.6mm;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.plakat__felder {
+  display: grid;
+  grid-template-columns: repeat(var(--spalten, 5), 1fr);
+  gap: 3mm;
+  width: 100%;
+  max-width: 92mm;
+  margin-bottom: 6mm;
+}
+
+.plakat__felder span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.5mm solid var(--tinte-live);
+  opacity: 0.55;
+}
+
+.plakat__lohn {
+  margin: 0 0 auto;
+  max-width: 90mm;
+  font-size: 5mm;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--tinte-live);
+}
+
+.plakat__fuss {
+  margin: 4mm 0 0;
+  font-family: var(--face-mono);
+  font-size: 3.2mm;
+  letter-spacing: 0.04em;
+  color: #444;
+}
+
+.plakat__klein {
+  margin: 2mm 0 0;
+  max-width: 90mm;
+  font-size: 2.8mm;
+  line-height: 1.35;
+  text-align: center;
+  color: #666;
+}
+
+/* Vorschau auf dem Bildschirm einpassen, ohne die Millimeter anzufassen. */
+.vorschau #plakat {
+  transform: scale(var(--vorschau-zoom, 0.6));
+  transform-origin: top center;
+  box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* --- Druck ----------------------------------------------------------------- */
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  /* Alles außer dem Plakat verschwindet. */
+  body > *:not(#druckbogen) {
+    display: none !important;
+  }
+
+  #druckbogen {
+    display: block !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  .vorschau #plakat,
+  #plakat {
+    transform: none;
+    box-shadow: none;
+    outline-color: rgba(0, 0, 0, 0.25);
+    page-break-after: avoid;
+  }
+
+  /* Farbflächen und Striche sollen mitkommen. */
+  #plakat,
+  #plakat * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

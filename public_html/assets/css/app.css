@@ -1,0 +1,875 @@
+/* ==========================================================================
+   Stempelkarte — Kundenseite
+   Die Karte ist der Held. Alles andere hält sich zurück.
+   ========================================================================== */
+
+/* --- Theke ---------------------------------------------------------------- */
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--karton);
+  background-color: var(--zink);
+  background-image:
+    radial-gradient(130% 70% at 50% -10%, rgba(255, 255, 255, 0.05), transparent 60%),
+    radial-gradient(120% 90% at 50% 110%, rgba(0, 0, 0, 0.45), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Das Korn liegt über der ganzen Theke, damit die Karte auf etwas liegt
+   statt über einer Fläche zu schweben. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: var(--korn);
+  background-size: 140px 140px;
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.huelle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s5);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(var(--s5), env(safe-area-inset-top)) var(--s4)
+    max(var(--s6), env(safe-area-inset-bottom));
+}
+
+/* Die Bühne nimmt die volle Breite ein. Ohne das bekäme sie durch
+   align-items:center in der Hülle nur ihre Inhaltsbreite — und die
+   Prozentrechnungen des Stapels gingen daneben. */
+#buehne {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s4);
+  width: 100%;
+}
+
+/* --- Kopfzeile der Anwendung ---------------------------------------------- */
+
+.stirn {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  width: 100%;
+  max-width: var(--karte-breite);
+}
+
+.stirn__wort {
+  margin: 0;
+  font-family: var(--face-display);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  font-stretch: 125%;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faden);
+}
+
+.stirn__zahl {
+  font-family: var(--face-mono);
+  font-size: var(--t-xs);
+  color: var(--faden);
+}
+
+/* ==========================================================================
+   Die Karte
+   ========================================================================== */
+
+.karte {
+  position: relative;
+  width: var(--karte-breite);
+  max-width: 100%;
+  background: var(--karton);
+  border-radius: var(--r-karte);
+  color: var(--zink);
+  /* Kontaktschatten: kurz, dunkel, unten verankert. Kein Schweben. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 1px 1px rgba(0, 0, 0, 0.5),
+    0 9px 16px -9px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 92%;
+  will-change: auto;
+}
+
+/* Papierfaser. Multipliziert über allem, auch über der Farbe — so sitzt der
+   Abdruck im Papier statt darauf. */
+.karte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--korn);
+  background-size: 140px 140px;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* Anpressen: die Karte gibt kurz nach, wenn ein Stempel landet. */
+.karte--druck {
+  transform: scale(0.994);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 1px 1px rgba(0, 0, 0, 0.55),
+    0 4px 8px -6px rgba(0, 0, 0, 0.6);
+  transition:
+    transform var(--d-kurz) var(--e-druck),
+    box-shadow var(--d-kurz) var(--e-druck);
+}
+
+.karte--zurueck {
+  transform: scale(1);
+  transition:
+    transform var(--d-mittel) var(--e-setzen),
+    box-shadow var(--d-mittel) var(--e-setzen);
+}
+
+.karte--kippt {
+  animation: karte-kippen 260ms var(--e-setzen);
+}
+
+@keyframes karte-kippen {
+  0% { rotate: 0.35deg; }
+  100% { rotate: 0deg; }
+}
+
+/* --- Kartenkopf ----------------------------------------------------------- */
+
+.karte__blatt {
+  padding: var(--s5) var(--s5) var(--s4);
+}
+
+.karte__kopf {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+.karte__logo {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.karte__titel {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Der Ladenname wird gedruckt, nicht gesetzt: ein halbes Pixel Versatz als
+   zweiter Durchgang auf einer billigen Maschine. */
+.karte__name {
+  position: relative;
+  margin: 0;
+  font-family: var(--face-display);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--tinte-live);
+  overflow-wrap: anywhere;
+}
+
+.karte__name::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  transform: translate(0.6px, 0.6px);
+  opacity: 0.3;
+  z-index: 0;
+}
+
+.karte__name > span {
+  position: relative;
+  z-index: 1;
+}
+
+.karte__zeile {
+  margin: var(--s1) 0 0;
+  font-family: var(--face-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.02em;
+  color: var(--karton-meta);
+}
+
+/* --- Stempelfeld ---------------------------------------------------------- */
+
+.karte__feld {
+  display: grid;
+  grid-template-columns: repeat(var(--spalten, 5), 1fr);
+  gap: var(--s3);
+  margin: var(--s5) 0;
+  list-style: none;
+  padding: 0;
+}
+
+.feld {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* Eingeprägte Mulde: oben dunkel, unten hell — Licht fällt von oben. */
+  background:
+    radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.045), transparent 68%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(0, 0, 0, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.feld__nr {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--face-mono);
+  font-size: var(--t-xs);
+  color: rgba(38, 43, 46, 0.16);
+}
+
+.feld--voll .feld__nr {
+  opacity: 0;
+}
+
+/* Der Abdruck selbst. */
+.abdruck {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  color: var(--tinte-live);
+  opacity: var(--farbdichte, 0.92);
+  pointer-events: none;
+}
+
+.abdruck--landet {
+  animation: abdruck-landen var(--d-mittel) var(--e-setzen) 60ms backwards;
+}
+
+@keyframes abdruck-landen {
+  from {
+    transform: scale(1.14);
+    opacity: 0;
+    filter: blur(1.5px);
+  }
+  to {
+    transform: scale(1);
+    opacity: var(--farbdichte, 0.92);
+    filter: blur(0);
+  }
+}
+
+/* Wer weniger Bewegung möchte, bekommt den Abdruck ohne Anpressen und ohne
+   Wippen — er blendet einfach ein. Die Animationsdauer wird oben global
+   ausgeknipst, deshalb steht die Blende hier als eigene Regel mit !important. */
+@media (prefers-reduced-motion: reduce) {
+  .abdruck--einblenden {
+    animation: abdruck-blenden 120ms linear !important;
+    animation-duration: 120ms !important;
+  }
+}
+
+@keyframes abdruck-blenden {
+  from { opacity: 0; }
+  to { opacity: var(--farbdichte, 0.92); }
+}
+
+/* Das Papier gibt rund um den Einschlag kurz nach. */
+.feld--frisch::after {
+  content: '';
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 52%,
+    rgba(0, 0, 0, 0.1) 62%,
+    transparent 78%
+  );
+  animation: papier-geben 510ms var(--e-setzen) 110ms backwards;
+  pointer-events: none;
+}
+
+@keyframes papier-geben {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* --- Belohnung und Stand -------------------------------------------------- */
+
+.karte__lohn {
+  border-top: 1px solid rgba(38, 43, 46, 0.14);
+  padding-top: var(--s3);
+}
+
+.etikett {
+  margin: 0;
+  font-family: var(--face-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--karton-meta);
+}
+
+.karte__lohn-text {
+  margin: var(--s1) 0 0;
+  font-size: var(--t-md);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.karte__stand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  margin-top: var(--s3);
+  font-family: var(--face-mono);
+  font-size: var(--t-sm);
+  color: var(--karton-meta);
+}
+
+.karte__stand b {
+  font-family: var(--face-display);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  font-stretch: 110%;
+  color: var(--tinte-live);
+}
+
+.karte__kleingedrucktes {
+  margin: var(--s3) 0 0;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--karton-meta);
+}
+
+/* --- Perforation und Abriss ----------------------------------------------- */
+
+.karte__perforation {
+  position: relative;
+  height: 1px;
+  margin: 0 12px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(38, 43, 46, 0.34) 0 3px,
+    transparent 3px 8px
+  );
+}
+
+/* Zwei Kerben, aus den Kartenrändern herausgestanzt. */
+.karte__perforation::before,
+.karte__perforation::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--zink);
+}
+
+.karte__perforation::before {
+  left: -19px;
+  box-shadow: inset -1px 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.karte__perforation::after {
+  right: -19px;
+  box-shadow: inset 1px 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.karte__abriss {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5) var(--s5);
+}
+
+.abriss__qr {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  padding: 5px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(38, 43, 46, 0.12);
+}
+
+.abriss__qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+.abriss__text {
+  min-width: 0;
+}
+
+.code {
+  margin: var(--s1) 0 0;
+  font-family: var(--face-mono);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--zink);
+}
+
+.abriss__hinweis {
+  margin: var(--s2) 0 0;
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: var(--karton-meta);
+}
+
+/* --- Zustand: Ziel erreicht ------------------------------------------------ */
+
+.karte[data-status='bereit'] .karte__abriss {
+  background: var(--storno);
+  color: #fff;
+  border-radius: 0 0 var(--r-karte) var(--r-karte);
+}
+
+.karte[data-status='bereit'] .karte__perforation {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.5) 0 3px,
+    transparent 3px 8px
+  );
+}
+
+.karte[data-status='bereit'] .abriss__hinweis,
+.karte[data-status='bereit'] .etikett {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.karte[data-status='bereit'] .code {
+  color: #fff;
+}
+
+.karte[data-status='bereit'] .karte__stand b {
+  color: var(--storno-text);
+}
+
+/* --- Eingelöst ------------------------------------------------------------- */
+
+.karte[data-status='eingeloest'] .karte__feld {
+  opacity: 0.4;
+}
+
+/* ==========================================================================
+   Bedienelemente
+   ========================================================================== */
+
+.aktionen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  width: 100%;
+  max-width: var(--karte-breite);
+}
+
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--tippziel);
+  padding: var(--s3) var(--s5);
+  border: 0;
+  border-radius: var(--r-knopf);
+  background: var(--karton);
+  color: var(--zink);
+  font-size: var(--t-base);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 80ms var(--e-druck), opacity 120ms linear;
+}
+
+.knopf:active {
+  transform: scale(0.985);
+}
+
+.knopf:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.knopf--stumm {
+  background: transparent;
+  color: var(--karton);
+  box-shadow: inset 0 0 0 1px rgba(227, 220, 204, 0.32);
+  font-weight: 500;
+}
+
+.knopf--storno {
+  background: var(--storno);
+  color: #fff;
+}
+
+.knopf--klein {
+  min-height: 36px;
+  padding: var(--s2) var(--s3);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Stapel mehrerer Karten
+   ========================================================================== */
+
+.reiter {
+  display: flex;
+  gap: var(--s2);
+  width: 100%;
+  max-width: 100%;
+  padding: 0 var(--s2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: flex-start;
+}
+
+.reiter::-webkit-scrollbar {
+  display: none;
+}
+
+.reiter__blatt {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 92px;
+  min-height: 40px;
+  padding: var(--s2) var(--s3);
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: rgba(227, 220, 204, 0.09);
+  color: var(--faden-hell);
+  font-family: var(--face-mono);
+  font-size: var(--t-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.reiter__blatt[aria-current='true'] {
+  background: rgba(227, 220, 204, 0.2);
+  color: var(--karton);
+}
+
+.reiter__name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14ch;
+}
+
+.reiter__balken {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(227, 220, 204, 0.22);
+  overflow: hidden;
+}
+
+.reiter__balken i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+/* Waagerechter Stapel mit Einrastpunkten. Wischen, Tastatur und Maus
+   funktionieren ohne eigene Ziehlogik.
+   Der Stapel läuft bis an die Ränder der Hülle: negative Ränder statt 100vw,
+   sonst schiebt die Bildlaufleiste am Schreibtisch die Seite waagerecht. */
+.stapel {
+  display: flex;
+  gap: var(--s4);
+  width: calc(100% + 2 * var(--s4));
+  margin-inline: calc(-1 * var(--s4));
+  padding: var(--s2) var(--s4) var(--s4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.stapel::-webkit-scrollbar {
+  display: none;
+}
+
+.stapel__platz {
+  flex: 0 0 var(--karte-breite);
+  max-width: calc(100vw - 2 * var(--s4));
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transition: opacity 180ms linear;
+}
+
+.stapel__platz[data-aktiv='false'] {
+  opacity: 0.55;
+}
+
+/* Erste und letzte Karte sollen mittig einrasten können. Füllt die Karte die
+   Breite ohnehin aus, wird der Abstandhalter zu null — ohne Sonderregel. */
+.stapel::before,
+.stapel::after {
+  content: '';
+  flex: 0 0 max(0px, calc(50% - var(--karte-breite) / 2 - var(--s4)));
+}
+
+/* ==========================================================================
+   Meldungen, Hinweise, Leerzustände
+   ========================================================================== */
+
+.meldung {
+  width: 100%;
+  max-width: var(--karte-breite);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-feld);
+  background: var(--zink-hoch);
+  box-shadow: inset 0 0 0 1px rgba(227, 220, 204, 0.12);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.meldung--fehler {
+  background: #3a2422;
+  box-shadow: inset 0 0 0 1px rgba(179, 53, 44, 0.55);
+}
+
+.meldung--gut {
+  background: #23322c;
+  box-shadow: inset 0 0 0 1px rgba(120, 170, 140, 0.4);
+}
+
+.meldung p {
+  margin: 0;
+}
+
+.meldung p + p {
+  margin-top: var(--s2);
+}
+
+.leer {
+  width: 100%;
+  max-width: var(--karte-breite);
+  margin: auto 0;
+  text-align: center;
+}
+
+.leer h1 {
+  margin: 0 0 var(--s3);
+  font-family: var(--face-display);
+  font-size: var(--t-lg);
+  font-weight: 700;
+  font-stretch: 115%;
+}
+
+.leer p {
+  margin: 0 0 var(--s5);
+  color: var(--faden);
+  line-height: 1.5;
+}
+
+/* Hinweis zum Ablegen auf dem Startbildschirm. Einmal, wegklickbar, nie wieder. */
+.tipp {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  width: 100%;
+  max-width: var(--karte-breite);
+  padding: var(--s3) var(--s3) var(--s3) var(--s4);
+  border-radius: var(--r-feld);
+  background: var(--zink-hoch);
+  box-shadow: inset 0 0 0 1px rgba(227, 220, 204, 0.12);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.tipp p {
+  margin: 0;
+  flex: 1 1 auto;
+  color: var(--karton);
+}
+
+.tipp__zu {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--faden);
+  font-size: var(--t-md);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Dialoge
+   ========================================================================== */
+
+dialog {
+  width: min(420px, calc(100vw - 2 * var(--s4)));
+  padding: var(--s5);
+  border: 0;
+  border-radius: var(--r-feld);
+  background: var(--zink-hoch);
+  color: var(--karton);
+  box-shadow:
+    inset 0 0 0 1px rgba(227, 220, 204, 0.14),
+    0 20px 50px -20px rgba(0, 0, 0, 0.9);
+}
+
+dialog::backdrop {
+  background: rgba(18, 21, 23, 0.72);
+}
+
+dialog h2 {
+  margin: 0 0 var(--s3);
+  font-family: var(--face-display);
+  font-size: var(--t-md);
+  font-weight: 700;
+  font-stretch: 115%;
+}
+
+dialog p {
+  margin: 0 0 var(--s4);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+  color: var(--karton);
+}
+
+dialog .aktionen {
+  max-width: none;
+}
+
+.feldgruppe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  margin-bottom: var(--s4);
+}
+
+.feldgruppe > label {
+  font-family: var(--face-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faden);
+}
+
+.eingabe {
+  width: 100%;
+  min-height: var(--tippziel);
+  padding: var(--s2) var(--s3);
+  border: 0;
+  border-radius: var(--r-feld);
+  background: var(--zink-tief);
+  color: var(--karton);
+  box-shadow: inset 0 0 0 1px rgba(227, 220, 204, 0.18);
+  font-family: var(--face-mono);
+  font-size: var(--t-base);
+}
+
+/* ==========================================================================
+   Demo-Streifen
+   ========================================================================== */
+
+.demo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding: var(--s2) var(--s4);
+  background: repeating-linear-gradient(
+    -45deg,
+    #3a3320 0 10px,
+    #322c1c 10px 20px
+  );
+  color: #e8d9a8;
+  font-family: var(--face-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.04em;
+}
+
+.demo strong {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.demo a,
+.demo button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: var(--s1) var(--s2);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(232, 217, 168, 0.4);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   Kleine Fenster und große Fenster
+   ========================================================================== */
+
+/* Auf schmalen Geräten füllt die Karte die Breite. Eine feste Länge statt
+   100 %, damit auch die Rechnungen für Abstandhalter und Stapelplätze
+   aufgehen. */
+@media (max-width: 400px) {
+  :root {
+    --karte-breite: calc(100vw - 2 * var(--s4));
+  }
+  .karte__blatt {
+    padding: var(--s4) var(--s4) var(--s3);
+  }
+  .karte__abriss {
+    padding: var(--s3) var(--s4) var(--s4);
+  }
+}
+
+/* Ab 320px darf nichts überlaufen. */
+@media (max-width: 340px) {
+  .karte__feld {
+    gap: var(--s2);
+  }
+  .abriss__qr {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+/* Am Schreibtisch bleibt die Karte so groß, wie sie ist — sie wird nicht
+   auseinandergezogen. Der Platz ringsum gehört der Theke. */
+@media (min-width: 780px) {
+  .huelle {
+    gap: var(--s6);
+    padding-top: var(--s7);
+  }
+  .stapel {
+    padding-bottom: var(--s5);
+  }
+}

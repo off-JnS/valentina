@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stempelkarte — Ladenbereich</title>
+<meta name="description" content="Karten stempeln, Belohnungen einlösen und den Laden einrichten.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f4f2ed">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../assets/img/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/img/icon-180.png">
+
+<link rel="preload" href="../assets/fonts/plexsans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/plexmono-400.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/business.css">
+<link rel="stylesheet" href="../assets/css/print.css">
+<style>
+  /* Der Ladenbereich ist hell — die Grundeinstellung aus tokens.css ist dunkel. */
+  :root { color-scheme: light; }
+</style>
+</head>
+
+<body class="ladenbereich" data-api="../api/" data-vendor="../assets/vendor/">
+
+<div id="demostreifen"></div>
+
+<div class="laden">
+  <header class="ladenkopf" id="ladenkopf" hidden></header>
+  <nav class="reiterreihe" id="reiterreihe" hidden></nav>
+  <main class="tafel" id="tafel"></main>
+</div>
+
+<!-- Nimmt das Plakat auf, wenn gedruckt wird. print.css blendet alles andere aus. -->
+<div id="druckbogen" hidden></div>
+
+<noscript>
+  <div class="tafel">
+    <div class="notiz notiz--fehler">
+      Der Ladenbereich braucht JavaScript. Schalte es im Browser ein.
+    </div>
+  </div>
+</noscript>
+
+<script src="../assets/vendor/qrcode.js"></script>
+<script type="module" src="../assets/js/business.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stempelkarte</title>
+<meta name="description" content="Deine Stempelkarte fürs Handy. Stempel sammeln ohne Anmeldung, ohne App, ohne E-Mail.">
+<meta name="theme-color" content="#262b2e">
+<meta name="color-scheme" content="dark">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon-32.png" sizes="32x32">
+<link rel="icon" href="assets/img/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stempelkarte">
+
+<!-- Die drei Schriften, die auf der Karte sofort sichtbar sind. Vorgeladen,
+     damit beim Eintreffen nichts springt (dazu die Ersatzmetriken in tokens.css). -->
+<link rel="preload" href="assets/fonts/archivo-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plexsans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/plexmono-400.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+
+<body class="kunde" data-api="api/">
+
+<div id="demostreifen"></div>
+
+<div class="huelle">
+  <header class="stirn">
+    <p class="stirn__wort">Stempelkarte</p>
+    <p class="stirn__zahl" id="stirnzahl"></p>
+  </header>
+
+  <div id="meldung"></div>
+  <main id="buehne"></main>
+  <div class="aktionen" id="aktionen"></div>
+  <div id="tipp"></div>
+</div>
+
+<noscript>
+  <div class="huelle">
+    <div class="meldung meldung--fehler">
+      <p>Diese Seite braucht JavaScript. Schalte es im Browser ein, dann liegt deine Karte hier.</p>
+    </div>
+  </div>
+</noscript>
+
+<!-- QR-Erzeugung: klassisches Script, damit window.qrcode bereitsteht,
+     bevor die Module laufen. -->
+<script src="assets/vendor/qrcode.js"></script>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
